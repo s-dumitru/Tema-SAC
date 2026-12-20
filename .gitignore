@@ -1,0 +1,5 @@
+configs/web/config.php
+logs-data/
+logs_inainte_de_atac/
+backup_*.sql
+*.env
