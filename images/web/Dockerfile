@@ -11,7 +11,9 @@ COPY app/              /var/www/app/
 COPY entrypoint.sh     /entrypoint.sh
 COPY harden.sh         /tmp/harden.sh
 
-RUN sh /tmp/harden.sh && rm /tmp/harden.sh
+# none (implicit) = imagine securizata ; suid-find = veriga slaba intentionata
+ARG WEAK_WEB=none
+RUN sh /tmp/harden.sh "$WEAK_WEB" && rm /tmp/harden.sh
 
 EXPOSE 80
 ENTRYPOINT ["/entrypoint.sh"]
