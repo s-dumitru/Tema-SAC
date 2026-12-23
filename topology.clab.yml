@@ -1,0 +1,83 @@
+name: sac-lab
+
+topology:
+  nodes:
+    fw:
+      kind: linux
+      image: sac/fw:latest
+      network-mode: none
+      binds:
+        - configs/fw/nftables.conf:/etc/nftables.conf:ro
+        - configs/fw/ulogd.conf:/etc/ulogd.conf:ro
+        - configs/fw/suricata.yaml:/etc/suricata/suricata.yaml:ro
+        - configs/fw/local.rules:/etc/suricata/rules/local.rules:ro
+        - configs/fw/rsyslog.conf:/etc/rsyslog.conf:ro
+      exec:
+        - ip addr add 203.0.113.1/24 dev eth1
+        - ip addr add 10.10.10.1/24 dev eth2
+        - ip addr add 10.20.20.1/24 dev eth3
+        - ip route add default via 203.0.113.254 dev eth1
+
+    web:
+      kind: linux
+      image: ${WEB_IMAGE:=sac/web:latest}
+      network-mode: none
+      binds:
+        - configs/web/config.php:/etc/app/config.php:ro
+      exec:
+        - ip addr add 10.10.10.10/24 dev eth1
+        - ip route add default via 10.10.10.1
+
+    dns:
+      kind: linux
+      image: sac/dns:latest
+      network-mode: none
+      exec:
+        - ip addr add 10.10.10.53/24 dev eth1
+        - ip route add default via 10.10.10.1
+
+    db:
+      kind: linux
+      image: sac/db:latest
+      network-mode: none
+      env:
+        POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+        APP_DB_PASSWORD: ${APP_DB_PASSWORD}
+        CARD_ENC_KEY: ${CARD_ENC_KEY}
+        DB_WEAK: ${DB_WEAK:=off}
+      exec:
+        - ip addr add 10.20.20.20/24 dev eth1
+        - ip route add default via 10.20.20.1
+
+    logs:
+      kind: linux
+      image: sac/logs:latest
+      network-mode: none
+      binds:
+        - configs/logs/rsyslog.conf:/etc/rsyslog.conf:ro
+        - logs-data:/var/log/remote
+      exec:
+        - ip addr add 10.20.20.30/24 dev eth1
+        - ip route add default via 10.20.20.1
+
+    # Host Linux bridges (created by scripts/up.sh before deploy)
+    br-wan:
+      kind: bridge
+    br-dmz:
+      kind: bridge
+    br-lan:
+      kind: bridge
+
+  links:
+    # WAN zone (203.0.113.0/24)
+    - endpoints: ["fw:eth1", "br-wan:p-wan-fw"]
+
+    # DMZ zone (10.10.10.0/24)
+    - endpoints: ["fw:eth2", "br-dmz:p-dmz-fw"]
+    - endpoints: ["web:eth1", "br-dmz:p-dmz-web"]
+    - endpoints: ["dns:eth1", "br-dmz:p-dmz-dns"]
+
+    # Internal LAN zone (10.20.20.0/24)
+    - endpoints: ["fw:eth3", "br-lan:p-lan-fw"]
+    - endpoints: ["db:eth1", "br-lan:p-lan-db"]
+    - endpoints: ["logs:eth1", "br-lan:p-lan-logs"]

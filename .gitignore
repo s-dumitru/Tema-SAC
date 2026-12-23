@@ -1,7 +1,9 @@
 configs/web/config.php
 logs-data/
 logs_inainte_de_atac/
+clab-sac-lab/
 backup_*.sql
 *.env
 .env
+*.swp
 *:Zone.Identifier

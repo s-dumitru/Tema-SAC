@@ -43,4 +43,4 @@ $$;
 GRANT EXECUTE ON FUNCTION admin_report(text) TO app;
 EOSQL
 
-echo "05-weak.sh: veriga slaba creata.
+echo "05-weak.sh: veriga slaba creata."
