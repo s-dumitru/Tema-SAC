@@ -3,3 +3,5 @@ logs-data/
 logs_inainte_de_atac/
 backup_*.sql
 *.env
+.env
+*:Zone.Identifier
