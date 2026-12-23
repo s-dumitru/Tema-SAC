@@ -1,14 +1,14 @@
 $TTL 3600
 @       IN  SOA ns1.sac.lab. admin.sac.lab. (
-                2026121901 ; serial (AAAALLZZNN)
+                2026122301 ; serial (AAAALLZZNN)
                 3600       ; refresh
                 900        ; retry
                 604800     ; expire
                 300 )      ; negative TTL
         IN  NS  ns1.sac.lab.
 
-; Doar ce trebuie sa vada internetul: adresa publica (WAN) a firewall-ului.
+; Doar ce trebuie sa vada internetul: adresa publica a serverului (GCP VM).
 ; Serverele interne (db, logs) NU apar aici.
-@       IN  A   203.0.113.1
-ns1     IN  A   203.0.113.1
-www     IN  A   203.0.113.1
+@       IN  A   35.228.177.66
+ns1     IN  A   35.228.177.66
+www     IN  A   35.228.177.66

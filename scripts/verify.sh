@@ -28,11 +28,12 @@ done
 
 echo "=== 1. Positive Connectivity Tests (Host/WAN -> fw -> DMZ -> DB) ==="
 if command -v dig >/dev/null 2>&1; then
+    expected_dns_ip="${PUBLIC_IP:-35.228.177.66}"
     dns_out="$(dig +time=2 +tries=1 +short @203.0.113.1 www.sac.lab || true)"
-    if [[ "$dns_out" == "203.0.113.1" ]]; then
-        ok "DNS resolves www.sac.lab -> 203.0.113.1"
+    if [[ "$dns_out" == "$expected_dns_ip" ]]; then
+        ok "DNS resolves www.sac.lab -> ${expected_dns_ip}"
     else
-        bad "DNS lookup failed (got: '${dns_out}')"
+        bad "DNS lookup failed (expected '${expected_dns_ip}', got: '${dns_out}')"
     fi
 else
     echo "  [SKIP] 'dig' not installed on host"
